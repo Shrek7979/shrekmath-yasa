@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>수학사 야사 일력 — 1컷 만화 365선</title>
+<meta name="description" content="하루 한 장 1컷 만화로 읽는 수학사 야사 365편. 실화·일부 각색·야사·낭설 판정 배지와 검증된 해외 원문 출처, 이야기 전문을 함께. 2027학년도 수학사 야사 일력 상세 페이지.">
+<meta name="theme-color" content="#1D2B3A">
+<meta property="og:title" content="수학사 야사 일력 — 1컷 만화 365선">
+<meta property="og:description" content="하루 한 장 1컷 만화로 읽는 수학사 야사 365편 — 판정 배지와 검증 출처, 이야기 전문.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="./" id="brandLink" aria-label="수학사 야사 일력 — 목록으로">
+      <span class="brand-mark" aria-hidden="true">數</span>
+      <span class="brand-text"><strong>수학사 야사 일력</strong><small>1컷 만화 365선</small></span>
+    </a>
+    <div class="fs-ctrl" role="group" aria-label="글자 크기 조절">
+      <button type="button" id="fsDown" aria-label="글자 작게" title="글자 작게">가−</button>
+      <button type="button" id="fsReset" aria-label="기본 글자 크기" title="기본 글자 크기">가</button>
+      <button type="button" id="fsUp" aria-label="글자 크게" title="글자 크게">가+</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <!-- ===================== 목록 화면 ===================== -->
+  <section id="viewList" class="view" aria-label="이야기 목록" hidden>
+    <div class="hero">
+      <p class="overline">2027학년도 수학사 야사 일력 · 365편 + 윤년 특집</p>
+      <h1>수학사 야사, 하루 한 편</h1>
+      <p class="lead">1컷 만화로 만난 수학 역사의 웃음·반전·야사. 궁금한 이야기를 눌러 <strong>이야기 전문</strong>과 <strong>검증된 해외 출처</strong>를 읽어 보세요.</p>
+    </div>
+
+    <div class="controls">
+      <div class="search">
+        <label class="sr-only" for="q">제목, 인물, 내용으로 검색</label>
+        <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5 21 21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="제목 · 인물 · 내용으로 찾기" aria-label="제목, 인물, 내용으로 검색" aria-describedby="resultLine">
+        <button type="button" id="qClear" class="q-clear" aria-label="검색어 지우기" hidden>✕</button>
+      </div>
+
+      <div class="chip-row" role="group" aria-label="판정 필터" id="kindChips">
+        <button type="button" class="chip chip-all" data-kind="all" aria-pressed="true">전체 <span class="cnt"></span></button>
+        <button type="button" class="chip chip-true" data-kind="true" aria-pressed="false">실화 <span class="cnt"></span></button>
+        <button type="button" class="chip chip-part" data-kind="part" aria-pressed="false">일부 각색 <span class="cnt"></span></button>
+        <button type="button" class="chip chip-false" data-kind="false" aria-pressed="false">야사·낭설 <span class="cnt"></span></button>
+      </div>
+
+      <div class="filter-row">
+        <label class="sr-only" for="volSel">주제(편) 필터</label>
+        <select id="volSel" class="vol-sel">
+          <option value="all">주제 전체 — 1~15편</option>
+        </select>
+        <button type="button" id="resetBtn" class="reset-btn" hidden>필터 초기화</button>
+      </div>
+
+      <p class="result-line" id="resultLine" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="list-wrap">
+      <a class="leap-banner" id="leapBanner" href="#leap" hidden>
+        <span class="leap-cal" aria-hidden="true"><span>2월</span><strong>29</strong></span>
+        <span class="leap-txt"><small>윤년 특집 · 2028년 2월 29일 (화)</small><strong>왜 4년에 한 번, 2월 29일일까</strong><span>숫자로 보는 윤년 — 400년의 달력까지 한 번에</span></span>
+        <span class="leap-go" aria-hidden="true">→</span>
+      </a>
+
+      <div id="grid" class="grid" aria-label="이야기 카드 목록"></div>
+
+      <div id="empty" class="empty" hidden>
+        <p class="empty-ico" aria-hidden="true">🔍</p>
+        <p><strong>찾는 이야기가 없습니다.</strong></p>
+        <p class="empty-sub">검색어를 줄이거나 다른 낱말로 찾아보세요. 인물 이름(예: 가우스), 연도(예: 1696), 주제(예: 소수)로도 찾을 수 있습니다.</p>
+        <button type="button" class="reset-btn big" id="emptyReset">모든 이야기 보기</button>
+      </div>
+
+      <p class="list-note">365편 모두 <strong>실화·일부 각색·야사·낭설</strong> 판정 배지와 함께 실었고, 각 편의 판정은 Wikipedia · MacTutor · MathWorld · 논문 등 해외 출처와 대조했습니다.</p>
+    </div>
+  </section>
+
+  <!-- ===================== 상세 화면 ===================== -->
+  <article id="viewDetail" class="view detail" aria-label="이야기 상세" hidden>
+    <div id="detailInner"></div>
+  </article>
+</main>
+
+<footer class="site-foot">
+  <div class="foot-in">
+    <p class="foot-brand"><span aria-hidden="true">數</span> 수학사 야사 일력 — 1컷 만화 365선</p>
+    <p>2027학년도 수학사 야사 일력 (2027. 3 ~ 2028. 2 · 366일) · 365편 + 2월 29일 윤년 특집</p>
+  </div>
+</footer>
+
+<noscript>
+  <div class="noscript">이 페이지는 자바스크립트가 켜져 있어야 이야기를 보여 줄 수 있습니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</div>
+</noscript>
+
+<script src="data/stories.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
