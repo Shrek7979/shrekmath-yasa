@@ -122,7 +122,7 @@
 
   function cardHTML(s) {
     return '<a class="card" href="' + hrefFor(pad3(s.no)) + '" data-id="' + pad3(s.no) + '">' +
-      '<span class="thumb"><img src="images/thumb/' + esc(s.key) + '.jpg?v=5" alt="' + esc(s.title) + ' 1컷 만화" ' +
+      '<span class="thumb"><img src="images/thumb/' + esc(s.key) + '.jpg?v=6" alt="' + esc(s.title) + ' 1컷 만화" ' +
       'width="240" height="320" loading="lazy" decoding="async"></span>' +
       '<span class="c-body">' +
       '<span class="c-badge k-' + esc(s.kind) + '"><span class="dot"></span><span class="lab">' + esc(LABEL[s.kind] || s.kindLabel) + '</span></span>' +
@@ -252,7 +252,7 @@
       '<div class="d-meta"><span class="d-who">' + esc(s.who) + '</span><span class="d-year">' + esc(s.year) + '</span>' +
       '<span class="d-read">읽는 데 약 ' + mins + '분</span></div>' +
       '<p class="verdict-note">' + esc(VERDICT_NOTE[s.kind] || '') + '</p>' +
-      '<figure class="cartoon"><span class="frame"><img src="images/' + esc(s.key) + '.jpg?v=5" alt="' + esc(s.title) + ' — 1컷 만화 카드" ' +
+      '<figure class="cartoon"><span class="frame"><img src="images/' + esc(s.key) + '.jpg?v=6" alt="' + esc(s.title) + ' — 1컷 만화 카드" ' +
       'width="720" height="960" decoding="async"></span>' +
       '<figcaption>1컷 만화 · ' + rich(s.caption1) + ' ' + rich(s.caption2) + '</figcaption></figure>' +
       jump +
