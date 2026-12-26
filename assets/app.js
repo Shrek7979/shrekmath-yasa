@@ -105,7 +105,7 @@
       if (state.kind !== 'all' && s.kind !== state.kind) return false;
       if (state.vol !== 'all' && String(s.vol) !== state.vol) return false;
       if (!q) return true;
-      var hay = [s.title, s.who, s.year, s.summary, s.story, s.caption1, s.caption2, s.volTitle, pad3(s.no)]
+      var hay = [s.title, s.who, s.year, s.summary, s.story, s.storyFull, s.sourceDigest, s.mathNote, s.caption1, s.caption2, s.volTitle, pad3(s.no)]
         .join(' ').toLowerCase();
       if (hay.indexOf(q) !== -1) return true;
       if (qn && hay.replace(/\s+/g, '').indexOf(qn) !== -1) return true;
@@ -165,19 +165,39 @@
       (rightText ? '<p class="crumbs">' + esc(rightText) + '</p>' : '');
   }
 
+  function srcParts(o) {
+    if (typeof o === 'string') return { url: o, title: '' };
+    return { url: o.url || '', title: o.title || '' };
+  }
+
   function sourcesHTML(s) {
     var src = s.sources || [];
     if (!src.length) {
-      return '<p class="no-source">이 편은 따로 안내할 원문 출처 링크가 없습니다. 이야기 속 사실과 판정은 Wikipedia · MacTutor · MathWorld · 논문 등 해외 문헌과 대조해 확인했습니다.</p>';
+      return '<p class="no-source">이 편은 따로 안내할 원문 출처 링크가 없습니다.</p>';
     }
-    var items = src.map(function (u) {
-      var name = srcName(u);
-      return '<li><a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' +
+    var items = src.map(function (o) {
+      var p = srcParts(o);
+      var name = srcName(p.url);
+      return '<li><a href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">' +
         '<span class="src-top"><span>' + esc(name) + '</span><span class="arrow" aria-hidden="true">↗</span></span>' +
-        '<span class="src-url">' + esc(u) + '</span></a></li>';
+        (p.title ? '<span class="src-title">' + esc(p.title) + '</span>' : '') +
+        '<span class="src-url">' + esc(p.url) + '</span></a></li>';
     }).join('');
     return '<ul class="sources">' + items + '</ul>' +
-      '<p class="src-note">링크는 새 탭에서 열립니다. 해외 원문(영어 등)으로 이어지며, 각 편의 판정은 이 출처들과 대조해 내렸습니다.</p>';
+      '<p class="src-note">링크는 새 탭에서 열립니다. 해외 원문(영어 등)으로 이어지며, 위 ‘원문 번역·요약’은 이 출처들의 본문을 실제로 확인해 정리한 것입니다.</p>';
+  }
+
+  function jumpHTML(items) {
+    return '<nav class="jump" aria-label="이 페이지의 차례">' + items.map(function (it) {
+      return '<button type="button" data-jump="' + it[0] + '">' + esc(it[1]) + '</button>';
+    }).join('') + '</nav>';
+  }
+
+  function cardBlock(id, title, cls, label, text) {
+    if (!text) return '';
+    return '<section class="blk" id="' + id + '"><h2 class="sec">' + esc(title) + '</h2>' +
+      '<div class="' + cls + '">' + (label ? '<p class="card-label">' + esc(label) + '</p>' : '') +
+      '<p>' + esc(text) + '</p></div></section>';
   }
 
   function pagerHTML(prev, next) {
@@ -208,23 +228,35 @@
   function storyHTML(s) {
     var id = pad3(s.no);
     var nb = neighbors(id);
-    var paras = toParagraphs(s.story).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+    var full = s.storyFull || s.story || '';
+    var paras = toParagraphs(full).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+    var total = (s.summary || '').length + full.length + (s.sourceDigest || '').length + (s.factCheck || '').length + (s.mathNote || '').length;
+    var mins = Math.max(1, Math.round(total / 500));
+    var jump = jumpHTML([
+      ['sec-tldr', '한눈에 보기'], ['sec-story', '자세한 이야기'], ['sec-digest', '원문 번역·요약'],
+      ['sec-fact', '팩트체크'], ['sec-math', '수학 한 걸음'], ['sec-src', '출처']
+    ]);
     return backRowHTML('365편 중 ' + s.no + '번째 이야기') +
       '<div class="d-kicker">' +
       '<span class="pill ' + KIND_CLASS[s.kind] + '">' + esc(LABEL[s.kind] || s.kindLabel) + '</span>' +
       '<span class="vol-tag">' + esc(s.volTitle) + '</span>' +
       '</div>' +
       '<h1>' + esc(s.title) + '</h1>' +
-      '<div class="d-meta"><span class="d-who">' + esc(s.who) + '</span><span class="d-year">' + esc(s.year) + '</span></div>' +
+      '<div class="d-meta"><span class="d-who">' + esc(s.who) + '</span><span class="d-year">' + esc(s.year) + '</span>' +
+      '<span class="d-read">읽는 데 약 ' + mins + '분</span></div>' +
       '<p class="verdict-note">' + esc(VERDICT_NOTE[s.kind] || '') + '</p>' +
-      '<blockquote class="d-summary">' + esc(s.summary) + '</blockquote>' +
       '<figure class="cartoon"><span class="frame"><img src="images/' + esc(s.key) + '.jpg" alt="' + esc(s.title) + ' — 1컷 만화 카드" ' +
       'width="720" height="960" decoding="async"></span>' +
       '<figcaption>1컷 만화 · ' + esc(s.caption1) + ' ' + esc(s.caption2) + '</figcaption></figure>' +
-      '<h2 class="sec">이야기</h2>' +
-      '<div class="story">' + paras + '</div>' +
-      '<h2 class="sec">검증된 원문 출처</h2>' +
-      sourcesHTML(s) +
+      jump +
+      '<section class="blk" id="sec-tldr"><h2 class="sec">한눈에 보기</h2>' +
+      '<p class="tldr-text">' + esc(s.summary) + '</p></section>' +
+      '<section class="blk" id="sec-story"><h2 class="sec">자세한 이야기</h2>' +
+      '<div class="story">' + paras + '</div></section>' +
+      cardBlock('sec-digest', '원문 번역·요약', 'digest-card', '출처 원문을 한국어로 옮겨 요약했습니다', s.sourceDigest) +
+      cardBlock('sec-fact', '팩트체크', 'fact-card ' + KIND_CLASS[s.kind], '판정 근거', s.factCheck) +
+      cardBlock('sec-math', '수학 한 걸음', 'math-card', '개념 · 공식 · 수업 질문', s.mathNote) +
+      '<section class="blk" id="sec-src"><h2 class="sec">출처 원문 바로가기</h2>' + sourcesHTML(s) + '</section>' +
       pagerHTML(nb.prev, nb.next);
   }
 
@@ -263,6 +295,10 @@
         '<span class="src-url">' + esc(s.url) + '</span></a></li>';
     }).join('');
 
+    var jump = jumpHTML([
+      ['sec-tldr', '한눈에 보기'], ['sec-digest', '원문 번역·요약'], ['sec-fact', '팩트체크'],
+      ['sec-math', '수학 한 걸음'], ['sec-leap', '네 가지 이야기'], ['sec-app', '숫자로 보는 윤년'], ['sec-src', '출처']
+    ]);
     return backRowHTML('윤년 특집') +
       '<header class="leap-hero">' +
       '<div class="lh-top"><span class="lh-cal" aria-hidden="true"><span>2월</span><strong>29</strong></span>' +
@@ -270,18 +306,27 @@
       '<h1>' + esc(L.title) + '</h1>' +
       '<p class="lh-meta">' + esc(L.meta) + '</p>' +
       '</header>' +
-      '<h2 class="sec">2월 29일, 네 가지 이야기</h2>' +
-      secs +
+      jump +
+      '<section class="blk" id="sec-tldr"><h2 class="sec">한눈에 보기</h2>' +
+      '<p class="tldr-text">' + esc(L.summary || '') + '</p></section>' +
+      cardBlock('sec-digest', '원문 번역·요약', 'digest-card', '출처 원문을 한국어로 옮겨 요약했습니다', L.sourceDigest) +
+      cardBlock('sec-fact', '팩트체크', 'fact-card', '판정 근거', L.factCheck) +
+      cardBlock('sec-math', '수학 한 걸음', 'math-card', '개념 · 공식 · 수업 질문', L.mathNote) +
+      '<section class="blk" id="sec-leap"><h2 class="sec">2월 29일, 네 가지 이야기</h2>' +
+      secs + '</section>' +
+      '<section class="blk" id="sec-app">' +
       '<h2 class="sec">' + esc(ap.title) + '</h2>' +
-      '<p class="d-summary">' + esc(ap.lead) + '</p>' +
+      '<h2 class="sec">' + esc(ap.title) + '</h2>' +
+      '<p class="tldr-text">' + esc(ap.lead) + '</p>' +
       '<section class="leap-sec"><h3>' + esc(tb.title) + '</h3>' +
       '<div class="table-wrap"><table class="leap-table"><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '<p class="leap-note">' + esc(tb.note) + '</p></section>' +
       '<div class="leap-grid2">' + cards + '</div>' +
       '<section class="leap-sec"><h3>' + esc(ap.note.title) + '</h3><p>' + esc(ap.note.text) + '</p></section>' +
-      '<h2 class="sec">원문 출처</h2>' +
+      '</section>' +
+      '<section class="blk" id="sec-src"><h2 class="sec">출처 원문 바로가기</h2>' +
       '<ul class="sources">' + src + '</ul>' +
-      '<p class="src-note">링크는 새 탭에서 열립니다. 2월 29일 윤년 특집과 〈숫자로 보는 윤년〉은 위 자료를 대조해 정리했습니다.</p>' +
+      '<p class="src-note">링크는 새 탭에서 열립니다. 2월 29일 윤년 특집과 〈숫자로 보는 윤년〉은 위 자료를 대조해 정리했습니다.</p></section>' +
       pagerHTML(nb.prev, nb.next);
   }
 
@@ -406,6 +451,12 @@
       if (back) { e.preventDefault(); goList(); return; }
       var cp = e.target.closest ? e.target.closest('#copyLink') : null;
       if (cp) { copyLink(cp); return; }
+      var jp = e.target.closest ? e.target.closest('[data-jump]') : null;
+      if (jp) {
+        var el = document.getElementById(jp.getAttribute('data-jump'));
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
     });
     // 브랜드 로고
     var brand = $('#brandLink');
