@@ -316,7 +316,6 @@
       secs + '</section>' +
       '<section class="blk" id="sec-app">' +
       '<h2 class="sec">' + esc(ap.title) + '</h2>' +
-      '<h2 class="sec">' + esc(ap.title) + '</h2>' +
       '<p class="tldr-text">' + esc(ap.lead) + '</p>' +
       '<section class="leap-sec"><h3>' + esc(tb.title) + '</h3>' +
       '<div class="table-wrap"><table class="leap-table"><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
