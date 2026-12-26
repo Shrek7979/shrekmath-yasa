@@ -49,6 +49,13 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
+
+  // 본문용: ^{…} 는 위 첨자, _{…} 는 아래 첨자로 표시
+  function rich(s) {
+    return esc(s)
+      .replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>')
+      .replace(/_\{([^{}]*)\}/g, '<sub>$1</sub>');
+  }
   function pad3(n) { return ('000' + n).slice(-3); }
   function hrefFor(id) { return '#' + id; }
   function srcName(url) {
@@ -197,7 +204,7 @@
     if (!text) return '';
     return '<section class="blk" id="' + id + '"><h2 class="sec">' + esc(title) + '</h2>' +
       '<div class="' + cls + '">' + (label ? '<p class="card-label">' + esc(label) + '</p>' : '') +
-      '<p>' + esc(text) + '</p></div></section>';
+      '<p>' + rich(text) + '</p></div></section>';
   }
 
   function pagerHTML(prev, next) {
@@ -229,7 +236,7 @@
     var id = pad3(s.no);
     var nb = neighbors(id);
     var full = s.storyFull || s.story || '';
-    var paras = toParagraphs(full).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+    var paras = toParagraphs(full).map(function (p) { return '<p>' + rich(p) + '</p>'; }).join('');
     var total = (s.summary || '').length + full.length + (s.sourceDigest || '').length + (s.factCheck || '').length + (s.mathNote || '').length;
     var mins = Math.max(1, Math.round(total / 500));
     var jump = jumpHTML([
@@ -247,10 +254,10 @@
       '<p class="verdict-note">' + esc(VERDICT_NOTE[s.kind] || '') + '</p>' +
       '<figure class="cartoon"><span class="frame"><img src="images/' + esc(s.key) + '.jpg" alt="' + esc(s.title) + ' — 1컷 만화 카드" ' +
       'width="720" height="960" decoding="async"></span>' +
-      '<figcaption>1컷 만화 · ' + esc(s.caption1) + ' ' + esc(s.caption2) + '</figcaption></figure>' +
+      '<figcaption>1컷 만화 · ' + rich(s.caption1) + ' ' + rich(s.caption2) + '</figcaption></figure>' +
       jump +
       '<section class="blk" id="sec-tldr"><h2 class="sec">한눈에 보기</h2>' +
-      '<p class="tldr-text">' + esc(s.summary) + '</p></section>' +
+      '<p class="tldr-text">' + rich(s.summary) + '</p></section>' +
       '<section class="blk" id="sec-story"><h2 class="sec">자세한 이야기</h2>' +
       '<div class="story">' + paras + '</div></section>' +
       cardBlock('sec-digest', '원문 번역·요약', 'digest-card', '출처 원문을 한국어로 옮겨 요약했습니다', s.sourceDigest) +
@@ -264,7 +271,7 @@
     var L = DATA.leap;
     var nb = neighbors('leap');
     var secs = L.sections.map(function (sec) {
-      var body = sec.paras.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+      var body = sec.paras.map(function (p) { return '<p>' + rich(p) + '</p>'; }).join('');
       var bullets = (sec.bullets || []).length
         ? '<ul>' + sec.bullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>'
         : '';
@@ -308,7 +315,7 @@
       '</header>' +
       jump +
       '<section class="blk" id="sec-tldr"><h2 class="sec">한눈에 보기</h2>' +
-      '<p class="tldr-text">' + esc(L.summary || '') + '</p></section>' +
+      '<p class="tldr-text">' + rich(L.summary || '') + '</p></section>' +
       cardBlock('sec-digest', '원문 번역·요약', 'digest-card', '출처 원문을 한국어로 옮겨 요약했습니다', L.sourceDigest) +
       cardBlock('sec-fact', '팩트체크', 'fact-card', '판정 근거', L.factCheck) +
       cardBlock('sec-math', '수학 한 걸음', 'math-card', '개념 · 공식 · 수업 질문', L.mathNote) +
