@@ -73,6 +73,13 @@ button { cursor: pointer; }
 }
 .skip:focus { left: 0; }
 
+/* 허브로 돌아가는 줄 */
+.hub-back {
+  display: block; max-width: var(--maxw); margin: 0 auto; padding: .45rem 1rem .4rem;
+  color: var(--navy); font-size: .82rem; font-weight: 500; line-height: 1.4; text-decoration: none;
+}
+.hub-back:hover { text-decoration: underline; }
+
 /* ------------------------------------------------------------------ 상단 바 */
 .topbar {
   position: sticky; top: 0; z-index: 100;
@@ -450,7 +457,7 @@ sup, sub { font-size: .72em; line-height: 0; }
 
 /* ------------------------------------------------------------------ 인쇄 */
 @media print {
-  .topbar, .controls, .pager, .btn-back, .back-bottom, .site-foot, .leap-banner { display: none !important; }
+  .hub-back, .topbar, .controls, .pager, .btn-back, .back-bottom, .site-foot, .leap-banner { display: none !important; }
   body { background: #fff; }
   .detail { max-width: none; padding: 0; }
   figure.cartoon .frame { box-shadow: none; }
